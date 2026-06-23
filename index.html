@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rotterdam Donut Co. — Directiedashboard 2023</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #F8F5F0;
+    color: #1a1a18;
+    min-height: 100vh;
+    padding: 2rem;
+  }
+
+  .db-root { max-width: 1200px; margin: 0 auto; }
+
+  .db-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.75rem;
+    border-bottom: 0.5px solid rgba(0,0,0,0.12);
+    padding-bottom: 1.25rem;
+  }
+  .db-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    font-weight: 400;
+    color: #1a1a18;
+    margin-bottom: 3px;
+  }
+  .db-subtitle { font-size: 13px; color: #6b6b68; }
+  .db-badge {
+    font-size: 12px;
+    padding: 5px 14px;
+    border-radius: 99px;
+    background: #FAEEDA;
+    color: #633806;
+    border: 0.5px solid #FAC775;
+    font-weight: 500;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+  .kpi {
+    background: #fff;
+    border: 0.5px solid rgba(0,0,0,0.1);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+  }
+  .kpi-label { font-size: 12px; color: #6b6b68; margin-bottom: 6px; }
+  .kpi-value {
+    font-size: 22px;
+    font-weight: 500;
+    color: #1a1a18;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .kpi-accent {
+    display: inline-block;
+    width: 3px;
+    height: 20px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .kpi-sub { font-size: 12px; color: #9a9a95; margin-top: 5px; }
+
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 16px;
+    margin-bottom: 1.5rem;
+  }
+  .chart-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 1.5rem;
+  }
+  .card {
+    background: #fff;
+    border: 0.5px solid rgba(0,0,0,0.1);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 500;
+    color: #9a9a95;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 1rem;
+  }
+
+  .legend-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #6b6b68; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  .flavor-bar-wrap { display: flex; flex-direction: column; gap: 9px; }
+  .flavor-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .flavor-name { width: 120px; flex-shrink: 0; color: #6b6b68; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .flavor-bar-bg { flex: 1; height: 8px; background: #f0ede8; border-radius: 4px; overflow: hidden; }
+  .flavor-bar-fill { height: 100%; border-radius: 4px; }
+  .flavor-amt { width: 60px; text-align: right; color: #1a1a18; font-weight: 500; flex-shrink: 0; font-size: 12px; }
+
+  .stock-bar-bg { height: 10px; background: #f0ede8; border-radius: 5px; overflow: hidden; margin: 5px 0; }
+  .stock-bar-fill { height: 100%; border-radius: 5px; }
+
+  .insight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .insight {
+    border-left: 3px solid;
+    padding: 0.8rem 1rem;
+    border-radius: 0 10px 10px 0;
+    background: #fff;
+    border-top: 0.5px solid rgba(0,0,0,0.08);
+    border-right: 0.5px solid rgba(0,0,0,0.08);
+    border-bottom: 0.5px solid rgba(0,0,0,0.08);
+  }
+  .insight-num { font-size: 17px; font-weight: 500; color: #1a1a18; margin-bottom: 4px; }
+  .insight-desc { font-size: 12px; color: #6b6b68; line-height: 1.6; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: #9a9a95;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .chart-grid { grid-template-columns: 1fr; }
+    .chart-grid-3 { grid-template-columns: 1fr; }
+    .insight-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="db-root">
+
+  <div class="db-header">
+    <div>
+      <div class="db-title">Rotterdam Donut Co.</div>
+      <div class="db-subtitle">Directiedashboard — Jaaroverzicht 2023</div>
+    </div>
+    <span class="db-badge">38.650 bestellingen</span>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Totale omzet</div>
+      <div class="kpi-value"><span class="kpi-accent" style="background:#BA7517;"></span>€354.056</div>
+      <div class="kpi-sub">Heel 2023</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Gem. orderwaarde</div>
+      <div class="kpi-value"><span class="kpi-accent" style="background:#1D9E75;"></span>€9,16</div>
+      <div class="kpi-sub">Online €13,39 · Winkel €4,93</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Online aandeel</div>
+      <div class="kpi-value"><span class="kpi-accent" style="background:#378ADD;"></span>73,1%</div>
+      <div class="kpi-sub">€258.913 via online kanaal</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Gemiste omzet</div>
+      <div class="kpi-value"><span class="kpi-accent" style="background:#E24B4A;"></span>€7.428</div>
+      <div class="kpi-sub">Geannuleerde betalingen</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-title">Maandelijkse omzet</div>
+      <div class="legend-row">
+        <span class="legend-item"><span class="legend-dot" style="background:#BA7517;"></span>Omzet per maand</span>
+      </div>
+      <div style="position:relative;width:100%;height:220px;">
+        <canvas id="monthChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Kanaalverdeling omzet</div>
+      <div style="position:relative;width:100%;height:190px;">
+        <canvas id="channelChart"></canvas>
+      </div>
+      <div class="legend-row" style="margin-top:12px;justify-content:center;">
+        <span class="legend-item"><span class="legend-dot" style="background:#BA7517;"></span>Online 73%</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#5DCAA5;"></span>In-shop 27%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-title">Omzet per weekdag</div>
+      <div class="legend-row">
+        <span class="legend-item"><span class="legend-dot" style="background:#378ADD;"></span>Werkdag</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#D85A30;"></span>Weekend</span>
+      </div>
+      <div style="position:relative;width:100%;height:210px;">
+        <canvas id="weekdayChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Top smaken — omzet</div>
+      <div class="flavor-bar-wrap" style="margin-top:6px;">
+        <div class="flavor-row"><span class="flavor-name">Chocolate glaze</span><div class="flavor-bar-bg"><div class="flavor-bar-fill" style="width:100%;background:#BA7517;"></div></div><span class="flavor-amt">€88.984</span></div>
+        <div class="flavor-row"><span class="flavor-name">Vanilla glaze</span><div class="flavor-bar-bg"><div class="flavor-bar-fill" style="width:78%;background:#EF9F27;"></div></div><span class="flavor-amt">€69.699</span></div>
+        <div class="flavor-row"><span class="flavor-name">Cinnamon sugar</span><div class="flavor-bar-bg"><div class="flavor-bar-fill" style="width:57%;background:#FAC775;"></div></div><span class="flavor-amt">€50.460</span></div>
+        <div class="flavor-row"><span class="flavor-name">Maple glaze</span><div class="flavor-bar-bg"><div class="flavor-bar-fill" style="width:51%;background:#378ADD;"></div></div><span class="flavor-amt">€45.802</span></div>
+        <div class="flavor-row"><span class="flavor-name">Lemon glaze</span><div class="flavor-bar-bg"><div class="flavor-bar-fill" style="width:47%;background:#85B7EB;"></div></div><span class="flavor-amt">€41.976</span></div>
+        <div class="flavor-row"><span class="flavor-name">Coconut flake</span><div class="flavor-bar-bg"><div class="flavor-bar-fill" style="width:44%;background:#B5D4F4;"></div></div><span class="flavor-amt">€39.535</span></div>
+        <div class="flavor-row"><span class="flavor-name">Spinach Cream</span><div class="flavor-bar-bg"><div class="flavor-bar-fill" style="width:12%;background:#9FE1CB;"></div></div><span class="flavor-amt">€10.744</span></div>
+        <div class="flavor-row"><span class="flavor-name">Broccoli Madness</span><div class="flavor-bar-bg"><div class="flavor-bar-fill" style="width:8%;background:#C0DD97;"></div></div><span class="flavor-amt">€6.855</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-grid-3">
+    <div class="card">
+      <div class="card-title">Betaalmethoden</div>
+      <div style="position:relative;width:100%;height:170px;">
+        <canvas id="paymentChart"></canvas>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;margin-top:12px;">
+        <span class="legend-item"><span class="legend-dot" style="background:#BA7517;"></span>iDEAL 71%</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#5DCAA5;"></span>Cash 13,5%</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#378ADD;"></span>Pin 13,4%</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#E24B4A;"></span>Geannuleerd 2,1%</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Piekuren</div>
+      <div style="position:relative;width:100%;height:230px;">
+        <canvas id="hourChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Voorraadstatus</div>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:6px;">
+        <div>
+          <div style="font-size:12px;color:#6b6b68;margin-bottom:5px;">Geleverd uit voorraad</div>
+          <div class="stock-bar-bg"><div class="stock-bar-fill" style="width:95.1%;background:#1D9E75;"></div></div>
+          <div style="font-size:12px;color:#6b6b68;margin-top:4px;">36.750 bestellingen · 95,1%</div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:#6b6b68;margin-bottom:5px;">Niet op voorraad</div>
+          <div class="stock-bar-bg"><div class="stock-bar-fill" style="width:4.9%;background:#E24B4A;"></div></div>
+          <div style="font-size:12px;color:#6b6b68;margin-top:4px;">1.900 bestellingen · 4,9%</div>
+        </div>
+        <div style="margin-top:8px;padding:12px;background:#f8f5f0;border-radius:10px;">
+          <div style="font-size:12px;color:#6b6b68;margin-bottom:4px;">Totaal verkochte donuts</div>
+          <div style="font-size:22px;font-weight:500;color:#1a1a18;">185.725</div>
+          <div style="font-size:11px;color:#9a9a95;margin-top:3px;">Gem. listprijs €2,00/stuk</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-bottom: 2rem;">
+    <div class="section-label">Directie-inzichten</div>
+    <div class="insight-grid">
+      <div class="insight" style="border-left-color:#BA7517;">
+        <div class="insight-num">Weekend = 43%</div>
+        <div class="insight-desc">Zaterdag en zondag genereren €152.534 — bijna de helft van de jaaromzet in slechts 2 van de 7 dagen. Weekendcapaciteit is kritisch voor de business.</div>
+      </div>
+      <div class="insight" style="border-left-color:#1D9E75;">
+        <div class="insight-num">Online 2,7× waardevoller</div>
+        <div class="insight-desc">Gemiddelde online order (€13,39) is 2,7× zo hoog als een winkelorder (€4,93). Investeren in het online kanaal heeft direct en meetbaar omzeteffect.</div>
+      </div>
+      <div class="insight" style="border-left-color:#D85A30;">
+        <div class="insight-num">2 smaken &lt;5% omzet</div>
+        <div class="insight-desc">Spinach Cream en Broccoli Madness presteren ver onder het gemiddelde. Overweeg assortimentsherziening of gerichtere marketing voor deze smaken.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;font-size:11px;color:#9a9a95;padding-top:1rem;border-top:0.5px solid rgba(0,0,0,0.08);">
+    Rotterdam Donut Co. · Directiedashboard 2023 · Gegenereerd op basis van 38.650 transacties
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  const gridColor = 'rgba(0,0,0,0.07)';
+  const textColor = '#9a9a95';
+
+  new Chart(document.getElementById('monthChart'), {
+    type: 'line',
+    data: {
+      labels: ['Jan','Feb','Mrt','Apr','Mei','Jun','Jul','Aug','Sep','Okt','Nov','Dec'],
+      datasets: [{
+        label: 'Omzet',
+        data: [29252,27457,30056,30590,28888,28404,29688,29981,29741,29852,28988,31159],
+        borderColor: '#BA7517',
+        backgroundColor: 'rgba(186,117,23,0.07)',
+        borderWidth: 2, fill: true, tension: 0.4, pointRadius: 4,
+        pointBackgroundColor: '#BA7517', pointBorderColor: '#fff', pointBorderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => '€' + ctx.parsed.y.toLocaleString('nl-NL') } } },
+      scales: {
+        x: { ticks: { color: textColor, font: { size: 11, family: 'DM Sans' } }, grid: { color: gridColor }, border: { display: false } },
+        y: {
+          ticks: { color: textColor, font: { size: 11, family: 'DM Sans' }, callback: v => '€' + Math.round(v/1000) + 'K' },
+          grid: { color: gridColor }, border: { display: false }, min: 26000, max: 33000
+        }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('channelChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Online','In-shop'],
+      datasets: [{ data: [258913,95142], backgroundColor: ['#BA7517','#5DCAA5'], borderWidth: 0, hoverOffset: 5 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '68%',
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.label + ': €' + Math.round(ctx.parsed).toLocaleString('nl-NL') } } }
+    }
+  });
+
+  new Chart(document.getElementById('weekdayChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag','Zondag'],
+      datasets: [{
+        data: [50255,50704,50894,49669,75492,77042],
+        backgroundColor: ['#378ADD','#378ADD','#378ADD','#378ADD','#D85A30','#D85A30'],
+        borderRadius: 4, borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => '€' + ctx.parsed.y.toLocaleString('nl-NL') } } },
+      scales: {
+        x: { ticks: { color: textColor, font: { size: 11, family: 'DM Sans' } }, grid: { display: false }, border: { display: false } },
+        y: { ticks: { color: textColor, font: { size: 11, family: 'DM Sans' }, callback: v => '€' + Math.round(v/1000) + 'K' }, grid: { color: gridColor }, border: { display: false }, min: 40000 }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('paymentChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['iDEAL','Cash','Pin','Geannuleerd'],
+      datasets: [{ data: [251485,47790,47352,7428], backgroundColor: ['#BA7517','#5DCAA5','#378ADD','#E24B4A'], borderWidth: 0, hoverOffset: 5 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '60%',
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.label + ': €' + Math.round(ctx.parsed).toLocaleString('nl-NL') } } }
+    }
+  });
+
+  new Chart(document.getElementById('hourChart'), {
+    type: 'bar',
+    data: {
+      labels: ['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00'],
+      datasets: [{
+        data: [43860,45414,45211,43900,44752,43807,43961,43150],
+        backgroundColor: '#FAC775',
+        borderRadius: 3, borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => '€' + ctx.parsed.y.toLocaleString('nl-NL') } } },
+      scales: {
+        x: { ticks: { color: textColor, font: { size: 10, family: 'DM Sans' } }, grid: { display: false }, border: { display: false } },
+        y: { ticks: { color: textColor, font: { size: 10, family: 'DM Sans' }, callback: v => '€' + Math.round(v/1000) + 'K' }, grid: { color: gridColor }, border: { display: false }, min: 40000 }
+      }
+    }
+  });
+</script>
+</body>
+</html>
